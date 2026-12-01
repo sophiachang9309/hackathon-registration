@@ -33,12 +33,13 @@ def main_menu():
     print("10. Exit")
     print()
     #asks for the user's choice from the menu
-    choice = int(input("Enter your choice: "))
+    choice = int(input("Enter your choice: ")).strip()
 
     #asks user for choice from menu
     choice = (input("Enter your choice: ")).strip()
     valid_choices = ["1","2","3","4","5","6","7","8","9","10"]
 
+    #functions if the choice is not a valid answer
     while choice not in valid_choices:
         print("Error")
         choice = (input("Enter your choice: ")).strip()
@@ -57,6 +58,7 @@ def reg(registrations):
     #Converts everything into lower case and gets rid of extra spacing
     name = input("Enter student name:").strip().lower()
 
+    #processes until the user puts in a name instead of nothing 
     while name == "":
         print("Error")
         #Converts everything into lower case and gets rid of extra spacing
@@ -82,6 +84,7 @@ def check_in(registrations):
     #Converts everything into lower case and gets rid of extra spacing
     name = input("Enter student name:").strip().lower()
 
+    #processes until the user puts in a name instead of nothing
     while name == "":
         print("Error")
         #Converts everything into lower case and gets rid of extra spacing
@@ -91,15 +94,16 @@ def check_in(registrations):
     control = False
 
     #for loop that searches whether or not the name of the student is in the registration
-    for n in registrations.items():
+    for n in registrations.keys():
         #checks whether or not the name is in the registrations
-        if n[0] == name:
+        if n == name:
             control = True
 
     #functions when the student isn't found
     if control == False:
         print("Student not found.")
 
+    #checks whether or not the student was already checked in
     elif name in checked_in:
         print("This student is already checked in.")
     else:
@@ -123,7 +127,7 @@ def report(registrations, checked_in):
     if len(reg_set) == len(checked_in):
         print("Everyone is checked in!")
     else:
-        #prints the differen
+        #prints the differet 
         for name in sorted(reg_set.difference(checked_in)):
             print(f"-{name.title()}")
 
@@ -142,22 +146,76 @@ def thanos_snap():
     #confirms deletion of attendance
     confirm = input("Are you sure you would like to clear the attendence?(yes/no):").strip().lower()
     while confirm != "yes" and confirm != "no":
-        print("That's not a valid answer")
+        print("That's not a valid answer!")
         #confirms deletion of attendance
         confirm = input("Are you sure you would like to clear the attendence?(yes/no):").strip().lower()
-    if confirm == "yes":
-        checked_in.clear()
-        print("You have completely cleared the attendance.")
-    elif confirm == "no":
-        print("Reset canceled.")
+    return confirm
+
 
 #Option 7
-def new_student(checked_in):
+def new_student(checked_in, name):
     status = False
     #checks whether the student was already checked in
     if name.strip().lower() in checked_in:
         status = True
     return status
+
+#Option 8
+def change_workshop(registrations):
+    name = input("What's the name of the student that wants to change workshops?:").strip().lower()
+    #checks whether the name of the person exists in the registrations
+    if name in registrations:
+        workshop(workshops)
+        #aks for workshop number
+        num = int(input("What workshop would you like to participate in?:"))
+        #processes when the user chooses a workshop that's not available 
+        while num < 1 or num > 3:
+            #aks for workshop number
+            num = int(input("What workshop would you like to participate in?:"))
+        #adds the new person to the registrations
+        registrations[name] = workshops[num - 1]
+        print(name.capitalize(), "is now registered for", workshops[num - 1], ".")
+    else:
+        print("Student not found.")
+
+#Option 9
+def view(checked_in, registrations, workshops):
+    #prints workshops available
+    workshop(workshops)
+
+    #aks for workshop number
+    num = int(input("What workshop would you like to view the check-ins for?:")).strip()
+
+    #processes when the user chooses a workshop that's not available 
+    while num < 1 or num > 3:
+        #aks for workshop number
+        num = int(input("What workshop would you like to view the check-ins for?:")) 
+
+    #set for the student's registered under the specified workshop
+    worknames = set()
+
+    #goes through the list of registered people and adds them to the list of names that are registered for a specific workshop
+    for name, wshop in registrations.items():
+        if wshop == workshops[num-1]:
+            worknames.add(name)
+
+    #set of all of those checked in and under the specific workshop
+    checked = set()
+    checked = worknames & checked_in
+
+    #functions when there is a name that's actually checked in and under the specific workshop
+    if len(checked) != 0:
+        print("==========", workshops[num - 1] ,"CHECK-INS ==========")
+        print()
+        #prints number of students who are both registered for that workshop
+        print("Checked in:", len(checked))
+        #prints all of the checked in people who are under the specific workshop
+        for i in checked:
+            print(f"-{i}")
+    else:
+        print("There is no one to view under", workshops[num - 1],".")
+    
+
 
 #calls the main menu from the function
 choice = main_menu()
@@ -167,43 +225,75 @@ while choice != 10:
     #calls the main menu from the function
     choice = main_menu()
 
+    #View Workshops — Option 1
     if choice == 1:
         workshop(workshops)
 
+    #Look Up a Registration — Option 2
     elif choice == 2:
         reg(registrations)
 
+    #Check In a Student — Option 3
     elif choice == 3:
         check_in(registrations)
 
+    #View Attendance Report — Option 4
     elif choice == 4:
         report(registrations,checked_in)
 
+    #Remove One Check-In — Option 5
     elif choice == 5:
-        print(remove(checked_in))
-
+        #assigns a variable to the returned variable
+        popped = remove(checked_in)
+        print(popped)
+        
+    #Clear All Check-Ins — Option 6
     elif choice == 6:
-        thanos_snap()
+        confirm = thanos_snap()
+        #clears all checked-in 
+        if confirm == "yes":
+            checked_in.clear()
+            print("You have completely cleared the attendance.")
+        #processes when is no one checked-in 
+        elif confirm == "no":
+            print("Reset canceled.")
 
+    # Register a New Student — Option 7
     elif choice == 7:
         #asks for the new student's name
-        name = input("What's the name of the new student?:")
+        name = input("What's the name of the new student?:").strip().lower()
 
+        #processes until the user puts in a name instead of nothing
         while name == "":
-            print("Error")
+            print("Error. That's ont a valid name!")
             #Converts everything into lower case and gets rid of extra spacing
             name = input("Enter student name:").strip().lower()
 
-        stat = new_student(checked_in)
+        #gets the status of whether the name of the student is in the checked_in set
+        stat = new_student(checked_in, name)
         if stat == True:
             print("This student is already registered.")
         else:
             #prints workshop
             workshop(workshops)
             #aks for workshop number
-            num = input("What workshop would you like to participate in?:")
+            num = int(input("What workshop would you like to participate in?:"))
+            #processes when the user chooses a workshop that's not available 
+            while num < 1 or num > 3:
+                #aks for workshop number
+                num = int(input("What workshop would you like to participate in?:")) 
+            #adds the new person to the registrations
+            registrations[name] = workshops[num - 1]
+            print(name.capitalize(), "is registered for", workshops[num - 1], ".")
 
-        
-        
+    #Change a Student’s Workshop — Option 8
+    elif choice == 8:
+        change_workshop(registrations)
 
-    
+    #View Check-Ins for One Workshop — Option 9
+    elif choice == 9:
+        view(checked_in, registrations, workshops)
+
+    #Exit — Option 10
+    elif choice == 10:
+        print()
